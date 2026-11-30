@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self' https://sbqozyntpcnogtlipvqk.supabase.co; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
 <title>PetPager</title>
 <meta name="description" content="Hatch, feed and raise a tiny pixel pet that lives in a candy-colored flip phone.">
 <meta name="theme-color" content="#ff6fb5">
@@ -20,7 +20,10 @@
 <body>
 <header class="top">
   <div class="logo"><span class="logo-dot"></span>PetPager</div>
-  <button id="soundBtn" class="chip" type="button">🔊 Sound on</button>
+  <div class="chips">
+    <button id="beepBtn" class="chip" type="button">🔕 Beeps off</button>
+    <button id="soundBtn" class="chip" type="button">🔊 Sound on</button>
+  </div>
 </header>
 
 <main>
@@ -42,8 +45,18 @@
         <li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>
       </ol>
     </div>
+    <p class="tip-sub">Then turn on beeps:</p>
+    <p class="beep-text">In the PetPager app, tap <b>🔔 Turn on beeps</b>, then <b>Allow</b>. Your phone will buzz when your pet needs you.</p>
     <p class="tip-note">Your pet lives inside the Home Screen app. A pet hatched here in the browser is a separate pet.</p>
     <button id="tipClose" class="tip-close" type="button">Got it</button>
+  </section>
+
+  <section id="beepCard" class="tip beep-card" hidden>
+    <p class="tip-title">🔔 Get a beep when your pet needs you</p>
+    <p class="beep-text">Your phone buzzes when your pet gets hungry, makes a mess, gets sleepy or grows up, even when the app is closed.</p>
+    <button id="beepGo" class="go" type="button">🔔 Turn on beeps</button>
+    <p id="beepNote" class="tip-note" hidden></p>
+    <button id="beepLater" class="tip-close" type="button">Not now</button>
   </section>
 
   <div id="phone" class="phone closed c-pink">

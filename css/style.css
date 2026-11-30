@@ -210,3 +210,7 @@ dialog label { display: block; font-weight: 800; margin-bottom: 6px; }
   width: 100%; margin-top: 12px; padding: 12px; border-radius: 14px; border: 2px solid var(--ink);
   background: #ff6fb5; color: #fff; font-weight: 900; font-size: 17px; box-shadow: 0 3px 0 var(--ink);
 }
+
+.chips { display: flex; gap: 6px; }
+.beep-card .go { margin-top: 6px; }
+.beep-text { margin: 0 0 6px; font-size: 14px; }

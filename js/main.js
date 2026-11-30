@@ -1,6 +1,7 @@
 import { PETS, ICONS, MISC, FONT } from './sprites.js';
 import * as G from './game.js';
 import * as S from './sound.js';
+import * as B from './beeps.js';
 
 const $ = (q) => document.querySelector(q);
 const W = 40, H = 36, PY = 10; // screen size in pixels; play area starts at row 10
@@ -21,7 +22,9 @@ function write(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch
 let pet = read(KEY, null);
 if (!pet || pet.v !== 1) { pet = G.fresh(now()); write(KEY, pet); }
 const prefs = Object.assign({ open: false, color: 'pink' }, read(PREF, {}));
-const save = () => write(KEY, pet);
+let syncTimer = 0;
+function syncBeeps() { B.sync(G.predict(pet, now())).catch(() => {}); }
+const save = () => { write(KEY, pet); clearTimeout(syncTimer); syncTimer = setTimeout(syncBeeps, 2000); };
 const savePrefs = () => write(PREF, prefs);
 
 // ---------- screen state ----------
@@ -560,6 +563,41 @@ if (new URLSearchParams(location.search).has('dev')) {
     ui,
   };
 }
+
+// ---------- phone beeps ----------
+const beepBtn = $('#beepBtn'), beepCard = $('#beepCard'), beepNote = $('#beepNote');
+function note(msg) { beepNote.textContent = msg; beepNote.hidden = !msg; }
+async function showBeeps() {
+  const on = await B.isOn();
+  beepBtn.textContent = on ? '🔔 Beeps on' : '🔕 Beeps off';
+  const canAsk = B.supported() && (standalone || !ios);
+  beepCard.hidden = on || !canAsk || read('petpager.beepLater', 0) === 1 || B.permission() === 'denied';
+  return on;
+}
+async function turnOn() {
+  S.unlock();
+  if (ios && !standalone) {
+    $('#installTip').hidden = false;
+    $('#installTip').scrollIntoView({ behavior: 'smooth' });
+    return;
+  }
+  if (!B.supported()) { beepCard.hidden = false; note('This phone or browser can’t do beeps. On iPhone, update to iOS 16.4 or newer and use the Home Screen app.'); return; }
+  const r = await B.enable().catch(() => 'error');
+  if (r === 'granted') { syncBeeps(); S.happy(); updateCaption('Beeps are on! 🔔 Your phone will buzz when your pet needs you.'); }
+  else if (r === 'denied') { beepCard.hidden = false; note('Beeps are blocked. Open your phone’s Settings → Notifications → PetPager and turn on Allow Notifications.'); }
+  else { beepCard.hidden = false; note('Something went wrong. Check your internet and try again.'); }
+  showBeeps();
+}
+beepBtn.addEventListener('click', async () => {
+  if (await B.isOn()) {
+    if (confirm('Turn off beeps? Your phone will stop buzzing for your pet.')) { await B.disable(); showBeeps(); }
+  } else turnOn();
+});
+$('#beepGo').addEventListener('click', turnOn);
+$('#beepLater').addEventListener('click', () => { write('petpager.beepLater', 1); beepCard.hidden = true; });
+B.register().then(() => { showBeeps(); syncBeeps(); B.clearShown(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) syncBeeps(); else B.clearShown(); });
+window.addEventListener('pagehide', syncBeeps);
 
 // ---------- start ----------
 setColor(COLORS.includes(prefs.color) ? prefs.color : 'pink');

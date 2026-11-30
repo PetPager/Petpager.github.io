@@ -46,6 +46,8 @@ export const callActive = (s) => !s.gone && Object.keys(s.calls).length > 0;
 export const ageDays = (s, now) => (s.hatched ? Math.floor((now - s.hatched) / DAY) : 0);
 
 // Replay time up to `now`. Returns a list of things that happened.
+let rnd = Math.random;
+
 export function sim(s, now) {
   const ev = [];
   if (now - s.last > 60 * DAY) s.last = now - 60 * DAY;
@@ -81,10 +83,10 @@ function step(s, t, ev) {
       if (s.poop >= 4) sicken(s, ev);
     }
     if (s.poop > 0) {
-      if (++s.tm.d >= 60) { s.tm.d = 0; if (Math.random() < 0.2) sicken(s, ev); }
+      if (++s.tm.d >= 60) { s.tm.d = 0; if (rnd() < 0.2) sicken(s, ev); }
     } else s.tm.d = 0;
     // Sometimes it fusses for no reason. Scold it to teach it manners.
-    if (k.stage !== 'baby' && !s.fake && s.disc < 100 && Math.random() < 1 / 150) {
+    if (k.stage !== 'baby' && !s.fake && s.disc < 100 && rnd() < 1 / 150) {
       s.fake = t; ev.push('call');
     }
   }
@@ -187,4 +189,42 @@ export function gameDone(s, wins) {
   if (won) { s.happy = Math.min(4, s.happy + 1); delete s.calls.happy; }
   s.weight = Math.max(1, s.weight - 1);
   return won;
+}
+
+// Look ahead: when will the pet need its owner next? Used to schedule phone beeps.
+// Random things (sickness, fussing) are left out; only sure-to-happen needs count.
+export function predict(s0, now, hours = 72) {
+  const s = JSON.parse(JSON.stringify(s0));
+  const out = [];
+  const n = () => s.name || 'Your pet';
+  const add = (t, msg) => {
+    if (t <= now + MIN) return;
+    const last = out[out.length - 1];
+    if (last && t - last.t < 20 * MIN) return;
+    out.push({ t, msg });
+  };
+  rnd = () => 1;
+  try {
+    const end = now + hours * HOUR;
+    let hungrySince = null, nagAt = 0;
+    while (!s.gone && s.last + MIN <= end && out.length < 12) {
+      const before = { hunger: s.hunger, happy: s.happy, poop: s.poop, kind: s.kind, asleep: s.asleep };
+      const ev = [];
+      s.last += MIN;
+      step(s, s.last, ev);
+      const t = s.last;
+      if (ev.includes('hatch')) add(t, '🐣 Your egg hatched! Come name your pet.');
+      if (ev.includes('evolve')) add(t, `🎉 ${n()} is growing up! Come see.`);
+      if (before.hunger > 0 && s.hunger === 0) { add(t, `🍚 ${n()} is starving! Feed it.`); hungrySince = t; nagAt = t + 3 * HOUR; }
+      else if (before.happy > 0 && s.happy === 0) add(t, `💔 ${n()} is bored and sad. Play with it!`);
+      if (s.poop > before.poop && s.poop >= 2) add(t, `💩 ${n()} made a mess. Clean it up!`);
+      if (ev.includes('sleep') && s.lights) add(t + 2 * MIN, `🌙 ${n()} is sleepy. Turn off the lights.`);
+      if (s.hunger > 0) hungrySince = null;
+      if (hungrySince && !s.asleep && t >= nagAt) { add(t, `🍚 ${n()} is still hungry…`); nagAt = t + 3 * HOUR; }
+      if (s.starve * MIN === STARVE_LIMIT - 2 * HOUR) add(t, `😢 ${n()} is about to run away! Feed it now!`);
+    }
+  } finally {
+    rnd = Math.random;
+  }
+  return out;
 }
