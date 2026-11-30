@@ -176,20 +176,32 @@ function drawStats(t) {
   }
 }
 
+function bigArrow(dir, x) {
+  const rows = dir < 0
+    ? ['...#', '..##', '.###', '####', '.###', '..##', '...#']
+    : ['#...', '##..', '###.', '####', '###.', '##..', '#...'];
+  grid(rows, x, PY + 4);
+}
+
 function drawGame(t) {
   const gm = ui.game;
   const f = Math.floor(t / 300);
   if (gm.phase === 'ask') {
     drawPet(12, PY - (Math.floor(t / 500) % 2), { noSick: true });
     if (f % 2) { text('<', 1, PY + 6); text('>', 36, PY + 6); }
+  } else if (gm.phase === 'guess') {
+    // Show the player's guess first, so it's clear the button worked.
+    drawPet(12, PY, { noSick: true });
+    bigArrow(gm.guess, gm.guess < 0 ? 2 : 34);
   } else if (gm.phase === 'turn') {
-    const k = Math.min(1, (t - gm.at) / 500);
-    const x = 12 + Math.round(gm.dir * 10 * k);
-    drawPet(x, PY, { flip: gm.dir < 0, noSick: true });
+    const k = Math.min(1, (t - gm.at) / 450);
+    drawPet(12 + Math.round(gm.dir * 10 * k), PY, { flip: gm.dir < 0, noSick: true });
   } else if (gm.phase === 'result') {
     const x = 12 + gm.dir * 10;
     drawPet(x, PY - (gm.hit && f % 2 ? 1 : 0), { flip: gm.dir < 0, noSick: true });
-    if (gm.hit && f % 2) grid(MISC.sparkle, gm.dir > 0 ? 6 : 28, PY + 2);
+    const word = gm.hit ? 'YES!' : 'NOPE';
+    const tx = gm.dir > 0 ? 3 : 22;
+    if (!gm.hit || f % 2) text(word, tx, PY + 5);
   } else if (gm.phase === 'done') {
     center(gm.wins >= 3 ? 'YOU WIN' : 'TRY AGAIN', PY + 1);
     center(`${gm.wins}/5`, PY + 8, 1);
@@ -271,6 +283,16 @@ function updateCaption(msg) {
   if (now() < toastUntil) return;
   el.textContent = statusLine();
 }
+const SIDE = { '-1': 'LEFT ◀', '1': 'RIGHT ▶' };
+function gameLine() {
+  const gm = ui.game;
+  if (!gm) return '';
+  const score = `Round ${Math.min(gm.round + 1, 5)} of 5 · ${gm.wins} right`;
+  if (gm.phase === 'result') return `You guessed ${SIDE[gm.guess]}, it looked ${SIDE[gm.dir]}. ${gm.hit ? 'Yes! 🎉' : 'Nope!'}`;
+  if (gm.phase === 'done') return `${gm.wins} of 5 right! ${gm.wins >= 3 ? 'You win 🎉' : 'Need 3 to win.'}`;
+  if (gm.phase === 'ask') return `Guess where it will look! A = ◀ left · OK = right ▶ (${score})`;
+  return score;
+}
 function statusLine() {
   const n = pet.name || 'Your pet';
   if (pet.gone) {
@@ -279,7 +301,7 @@ function statusLine() {
     return `${n} got too hungry and ran away… 👣 Press OK for a new egg.`;
   }
   if (pet.kind === 'egg') return 'Your egg is about to hatch… 🥚';
-  if (ui.mode === 'game') return CAP.game;
+  if (ui.mode === 'game') return gameLine();
   if (ui.mode !== 'home') return CAP[ui.mode] || '';
   if (pet.asleep) return pet.lights ? `${n} is sleepy. Turn the lights off! 🌙` : `${n} is asleep. Shh… 💤`;
   if (pet.sick) return `${n} is sick! Give medicine. 🤒`;
@@ -316,7 +338,7 @@ function activate(name) {
       break;
     case 'play':
       if (pet.sick) { refuse(`${n} is too sick to play.`); break; }
-      ui.mode = 'game'; ui.game = { round: 0, wins: 0, phase: 'ask', at: now() };
+      ui.mode = 'game'; ui.game = { round: 0, wins: 0, phase: 'ask', at: now() }; toastUntil = 0;
       break;
     case 'meds': {
       const r = G.medicine(pet);
@@ -379,19 +401,24 @@ function gameKey(k) {
   if (k === 'c') { back(); return; }
   if (gm.phase === 'done') { finishGame(); return; }
   if (gm.phase !== 'ask') return;
-  const guess = k === 'a' ? -1 : 1;
+  gm.guess = k === 'a' ? -1 : 1;
   gm.dir = Math.random() < 0.5 ? -1 : 1;
-  gm.hit = guess === gm.dir;
-  gm.phase = 'turn'; gm.at = now();
+  gm.hit = gm.guess === gm.dir;
+  gm.phase = 'guess'; gm.at = now();
   setTimeout(() => {
-    gm.phase = 'result'; gm.at = now();
-    if (gm.hit) { gm.wins++; S.happy(); } else S.no();
+    gm.phase = 'turn'; gm.at = now();
     setTimeout(() => {
-      gm.round++;
-      if (gm.round >= 5) { gm.phase = 'done'; setTimeout(() => ui.mode === 'game' && ui.game === gm && finishGame(), 2500); }
-      else gm.phase = 'ask';
-    }, 1100);
-  }, 550);
+      gm.phase = 'result'; gm.at = now();
+      if (gm.hit) { gm.wins++; S.happy(); } else S.no();
+      updateCaption();
+      setTimeout(() => {
+        gm.round++;
+        if (gm.round >= 5) { gm.phase = 'done'; setTimeout(() => ui.mode === 'game' && ui.game === gm && finishGame(), 2500); }
+        else gm.phase = 'ask';
+        updateCaption();
+      }, 1400);
+    }, 500);
+  }, 450);
 }
 
 function finishGame() {
