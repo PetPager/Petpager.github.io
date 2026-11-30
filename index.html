@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>PetPager</title>
+<meta name="description" content="Hatch, feed and raise a tiny pixel pet that lives in a candy-colored flip phone.">
+<meta name="theme-color" content="#ff6fb5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="PetPager">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<script type="module" src="js/main.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="logo"><span class="logo-dot"></span>PetPager</div>
+  <button id="soundBtn" class="chip" type="button">🔊 Sound on</button>
+</header>
+
+<main>
+  <p id="installTip" class="tip" hidden>
+    📲 <b>Add PetPager to your Home Screen first:</b> tap the Share button
+    <span class="nowrap">(square with arrow ↑)</span>, then <b>Add to Home Screen</b>.
+    Open it from there: your pet lives in the Home Screen app, and Safari keeps a separate copy.
+  </p>
+
+  <div id="phone" class="phone closed c-pink">
+    <div class="ring" aria-hidden="true"></div>
+    <div class="lid">
+      <button class="lid-out" type="button" aria-label="Flip the phone open">
+        <span class="mini"><span id="miniTime">12:00</span><span id="miniNote">PetPager</span></span>
+        <span class="brand">PetPager</span>
+        <span class="hint">tap to flip open</span>
+      </button>
+      <div class="lid-in">
+        <div class="speaker" aria-hidden="true"></div>
+        <div class="screen"><canvas id="lcd" width="400" height="360" aria-label="Your pet's screen"></canvas></div>
+        <div id="caption" class="caption" aria-live="polite"></div>
+      </div>
+    </div>
+    <div class="hinge" aria-hidden="true"></div>
+    <div class="base">
+      <div class="keys">
+        <button class="key" type="button" data-k="a" aria-label="A: pick">A</button>
+        <button class="key ok" type="button" data-k="b" aria-label="OK">OK</button>
+        <button class="key" type="button" data-k="c" aria-label="C: back">C</button>
+      </div>
+      <div class="pad" aria-hidden="true">
+        <button type="button" data-dial="0" tabindex="-1">1</button>
+        <button type="button" data-dial="1" tabindex="-1">2</button>
+        <button type="button" data-dial="2" tabindex="-1">3</button>
+        <button type="button" data-dial="3" tabindex="-1">4</button>
+        <button type="button" data-dial="4" tabindex="-1">5</button>
+        <button type="button" data-dial="5" tabindex="-1">6</button>
+        <button type="button" data-dial="6" tabindex="-1">7</button>
+        <button type="button" data-dial="7" tabindex="-1">8</button>
+        <button type="button" data-dial="8" tabindex="-1">9</button>
+        <button type="button" data-dial="9" tabindex="-1">✱</button>
+        <button type="button" data-dial="10" tabindex="-1">0</button>
+        <button type="button" data-dial="11" tabindex="-1">#</button>
+      </div>
+      <button id="shutBtn" class="shut" type="button">flip shut ▴</button>
+    </div>
+  </div>
+
+  <div class="colors" role="group" aria-label="Phone color">
+    <button class="swatch s-pink" type="button" data-color="pink" aria-label="Bubblegum"></button>
+    <button class="swatch s-lime" type="button" data-color="lime" aria-label="Lime"></button>
+    <button class="swatch s-grape" type="button" data-color="grape" aria-label="Grape"></button>
+    <button class="swatch s-ice" type="button" data-color="ice" aria-label="Ice"></button>
+    <button class="swatch s-clear" type="button" data-color="clear" aria-label="Clear"></button>
+  </div>
+
+  <section class="card">
+    <h2>How to raise your pet</h2>
+    <ul class="how">
+      <li><b>A</b> moves between the little pictures, <b>OK</b> picks one, <b>C</b> goes back. You can also tap a picture on the screen.</li>
+      <li>🍚 <b>Food</b>: a meal fills its tummy. A snack makes it happy but adds weight.</li>
+      <li>🌙 <b>Lights</b>: turn them off when it falls asleep at night.</li>
+      <li>🕹️ <b>Play</b>: guess which way it turns. Win 3 of 5 to make it happy.</li>
+      <li>💊 <b>Medicine</b>: when a storm cloud shows up, it's sick.</li>
+      <li>🧹 <b>Clean</b>: sweep up the poop, or it gets sick.</li>
+      <li>📊 <b>Check up</b>: name, age, weight, food, fun and manners.</li>
+      <li>💬 <b>Scold</b>: only when it fusses for no reason. It learns manners.</li>
+      <li>🔔 The bell blinks when it needs you. Ignore it too long and that's a care mistake.</li>
+      <li>Good care grows a better grown-up. Starve it too long and it runs away!</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Pet memories</h2>
+    <ul id="hall" class="hall"></ul>
+  </section>
+
+  <footer class="foot">© 2026 PetPager. Your pet is saved on this phone only.</footer>
+</main>
+
+<dialog id="nameDlg">
+  <form id="nameForm" method="dialog">
+    <p class="dlg-title">🐣 It hatched!</p>
+    <label for="nameInput">Give your pet a name:</label>
+    <input id="nameInput" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="up to 8 letters">
+    <button type="submit" class="go">That's the name!</button>
+  </form>
+</dialog>
+</body>
+</html>
