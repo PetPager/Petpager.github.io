@@ -1,0 +1,15 @@
+{
+  "name": "PetPager",
+  "short_name": "PetPager",
+  "description": "Hatch, feed and raise a tiny pixel pet that lives in a candy-colored flip phone.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#ffe1f1",
+  "theme_color": "#ff6fb5",
+  "icons": [
+    { "src": "img/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "img/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
