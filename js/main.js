@@ -543,7 +543,13 @@ function renderHall() {
 // ---------- add to home screen tip ----------
 const standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-if (ios && !standalone) $('#installTip').hidden = false;
+const android = /Android/.test(navigator.userAgent);
+if (!standalone && read('petpager.tipDone', 0) !== 1) {
+  $('#installTip').hidden = false;
+  if (ios) $('#tipAndroid').hidden = true;
+  if (android) $('#tipIos').hidden = true;
+}
+$('#tipClose').addEventListener('click', () => { write('petpager.tipDone', 1); $('#installTip').hidden = true; });
 
 // ---------- dev helper: add ?dev to the address to fast-forward time ----------
 if (new URLSearchParams(location.search).has('dev')) {

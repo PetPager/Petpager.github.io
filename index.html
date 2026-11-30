@@ -24,11 +24,27 @@
 </header>
 
 <main>
-  <p id="installTip" class="tip" hidden>
-    📲 <b>Add PetPager to your Home Screen first:</b> tap the Share button
-    <span class="nowrap">(square with arrow ↑)</span>, then <b>Add to Home Screen</b>.
-    Open it from there: your pet lives in the Home Screen app, and Safari keeps a separate copy.
-  </p>
+  <section id="installTip" class="tip" hidden>
+    <p class="tip-title">📲 Turn PetPager into an app (10 seconds)</p>
+    <div id="tipIos">
+      <p class="tip-sub">On iPhone:</p>
+      <ol>
+        <li>Open this page in <b>Safari</b>.</li>
+        <li>Tap the <b>Share</b> button <span class="nowrap">(square with an arrow ↑)</span>. It's at the bottom of the screen, or under the <b>⋯</b> button.</li>
+        <li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+        <li>Open <b>PetPager</b> from your Home Screen.</li>
+      </ol>
+    </div>
+    <div id="tipAndroid">
+      <p class="tip-sub">On Android:</p>
+      <ol>
+        <li>Tap the <b>⋮</b> menu in Chrome.</li>
+        <li>Tap <b>Add to Home screen</b> or <b>Install app</b>.</li>
+      </ol>
+    </div>
+    <p class="tip-note">Your pet lives inside the Home Screen app. A pet hatched here in the browser is a separate pet.</p>
+    <button id="tipClose" class="tip-close" type="button">Got it</button>
+  </section>
 
   <div id="phone" class="phone closed c-pink">
     <div class="ring" aria-hidden="true"></div>

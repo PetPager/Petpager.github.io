@@ -58,6 +58,16 @@ main { max-width: 520px; margin: 0 auto; }
   font-size: 14px; line-height: 1.4; box-shadow: 0 3px 0 var(--ink);
 }
 .nowrap { white-space: nowrap; }
+.tip-title { font-weight: 900; font-size: 17px; margin: 2px 0 6px; }
+.tip-sub { font-weight: 800; margin: 8px 0 2px; }
+.tip ol { margin: 0; padding-left: 22px; }
+.tip li { margin: 3px 0; }
+.tip-note { margin: 8px 0 0; font-size: 13px; opacity: 0.8; }
+.tip-close {
+  display: block; margin: 10px 0 2px auto; border: 2px solid var(--ink); border-radius: 999px;
+  background: #ff6fb5; color: #fff; font-weight: 900; padding: 6px 16px; box-shadow: 0 2px 0 var(--ink);
+}
+[hidden] { display: none !important; }
 
 /* ---------- the flip phone ---------- */
 .phone { width: var(--w); margin: 6px auto 0; perspective: 900px; position: relative; }
